@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Quiz Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&family=Source+Serif+4:wght@600&family=Alfa+Slab+One&family=Graduate&family=Berkshire+Swash&family=Fredoka:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a loud, bright TV game show that is easy to read from across a living room
+   IDEA: the studio game board, a wall of lit blue screens with gold dollar values
+   PICTURE: the board itself fills the screen, and a tapped clue takes over the whole screen
+   COLOUR and TYPE: cobalt cells on a near-black ground, gold values, white serif clues; Anton, Barlow Condensed, Source Serif 4
+   LAYOUT: setup is one calm column; in game: round bar, board grid, team scores pinned to the bottom */
+:root{color-scheme:dark;--ground:#071561;--deep:#020722;--cellTop:#2149e6;--cell:#1636c9;--cellBot:#1230b4;--cell2:#102aa6;--used:#0a1a6e;--field:#091a78;--val:var(--gold);--clueA:#2550ee;--clueB:#1230b8;--clueC:#0a1c84;--catfont:'Barlow Condensed',sans-serif;--catweight:700;--catcase:uppercase;--pattern:none;--panel:#0d1f8a;--gold:#ffd23f;--ink:#fff;--mute:#c3ccff;--ok:#36d98a;--bad:#ff6a5c;--line:rgba(255,255,255,.2)}
+:root[data-skin=thanksgiving]{--ground:#3a1d0c;--deep:#1e0e05;--panel:#5a2e12;--cellTop:#da7a32;--cell:#c25e1f;--cellBot:#a04a15;--cell2:#6e3412;--used:#3d1f0b;--field:#4a250e;--gold:#ffd27a;--val:#fff0cf;--mute:#f2cfa6;--line:rgba(255,230,190,.25);--clueA:#cf6f29;--clueB:#9c4615;--clueC:#5e290b;--catfont:'Alfa Slab One',Georgia,serif;--catweight:400;--pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cg fill='%23ffa94d' fill-opacity='.13'%3E%3Cpath transform='translate(34 38) rotate(-35)' d='M0-18C11-10 11 10 0 18C-11 10-11-10 0-18Z'/%3E%3Cpath transform='translate(110 104) rotate(50)' d='M0-13C8-7 8 7 0 13C-8 7-8-7 0-13Z'/%3E%3Ccircle cx='112' cy='30' r='5'/%3E%3C/g%3E%3C/svg%3E")}
+:root[data-skin=patriotic]{--ground:#0b1f4d;--deep:#06122e;--panel:#13306e;--cellTop:#2c5ac0;--cell:#1d3f91;--cellBot:#163276;--cell2:#b31942;--used:#0d2150;--field:#0f2760;--gold:#ffffff;--val:#ffffff;--mute:#d3dcf5;--clueA:#2a52ac;--clueB:#163276;--clueC:#0b1f4d;--catfont:Graduate,'Barlow Condensed',sans-serif;--catweight:400;--pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg fill='white' fill-opacity='.09'%3E%3Cpolygon transform='translate(22 22)' points='0,-10 2.4,-3.2 9.5,-3.1 3.8,1.2 5.9,8.1 0,4 -5.9,8.1 -3.8,1.2 -9.5,-3.1 -2.4,-3.2'/%3E%3Cpolygon transform='translate(67 67) scale(.7)' points='0,-10 2.4,-3.2 9.5,-3.1 3.8,1.2 5.9,8.1 0,4 -5.9,8.1 -3.8,1.2 -9.5,-3.1 -2.4,-3.2'/%3E%3C/g%3E%3C/svg%3E")}
+:root[data-skin=christmas]{--ground:#0d3320;--deep:#061a10;--panel:#14472c;--cellTop:#d93448;--cell:#b8182f;--cellBot:#931226;--cell2:#14532d;--used:#0b2617;--field:#0f3a24;--gold:#ffe9a6;--val:#fff7e0;--mute:#d3ecdb;--clueA:#1f7443;--clueB:#124d2b;--clueC:#0a2d19;--catfont:'Berkshire Swash',Georgia,serif;--catweight:400;--catcase:none;--pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg stroke='white' stroke-opacity='.16' stroke-width='2' stroke-linecap='round' fill='none'%3E%3Cpath d='M30 20v20M21.3 25l17.4 10M21.3 35l17.4-10'/%3E%3Cpath d='M90 79v12M84.8 82l10.4 6M84.8 88l10.4-6'/%3E%3C/g%3E%3Ccircle cx='95' cy='25' r='2' fill='white' fill-opacity='.18'/%3E%3Ccircle cx='20' cy='95' r='1.5' fill='white' fill-opacity='.18'/%3E%3C/svg%3E")}
+:root[data-skin=birthday]{--ground:#3b1260;--deep:#1d0832;--panel:#4e1a7c;--cellTop:#ff66ad;--cell:#ec3d8e;--cellBot:#c92a73;--cell2:#118f94;--used:#2c0d48;--field:#3f1566;--gold:#fff36b;--val:#ffffff;--mute:#f1d6ff;--clueA:#9235d0;--clueB:#5d1a9a;--clueC:#3b1260;--catfont:Fredoka,'Barlow Condensed',sans-serif;--catweight:700;--pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='110'%3E%3Cg fill-opacity='.32'%3E%3Crect x='10' y='14' width='9' height='4' rx='1' fill='%23ffd84d' transform='rotate(25 14 16)'/%3E%3Ccircle cx='64' cy='22' r='3' fill='%235fe0e6'/%3E%3Crect x='78' y='70' width='9' height='4' rx='1' fill='%239dff7a' transform='rotate(-30 82 72)'/%3E%3Ccircle cx='28' cy='80' r='3' fill='%23ff8fc7'/%3E%3Crect x='48' y='50' width='8' height='3' rx='1' fill='white' transform='rotate(60 52 51)'/%3E%3C/g%3E%3C/svg%3E")}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--pattern),var(--ground);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:10px;padding:0 18px;background:var(--cell);font-weight:600;cursor:pointer;-webkit-user-select:none;user-select:none}
+button:focus-visible,input:focus-visible,select:focus-visible,label:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+.gold{background:var(--gold);color:#1a1400}
+.ghost{background:transparent;border:2px solid var(--line)}
+input[type=text],input[type=number],select{font-size:17px;min-height:48px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:var(--field);width:100%}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.err{color:var(--bad)}.warn{color:var(--gold)}
+/* setup */
+.setup{max-width:780px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 56px max(20px,env(safe-area-inset-left))}
+h1{margin:0;font:400 clamp(44px,7vw,64px)/1.05 Anton,sans-serif;color:var(--gold);text-shadow:3px 4px 0 #000}
+.lede{margin:8px 0 20px;color:var(--mute);max-width:62ch}
+h2{margin:0 0 12px;font:700 26px/1.1 'Barlow Condensed',sans-serif}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}
+.resume{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-color:var(--gold)}
+.resume small{display:block;color:var(--mute)}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:130px;border:2px dashed var(--gold);border-radius:14px;cursor:pointer;text-align:center;padding:16px}
+.drop b{font:700 26px 'Barlow Condensed',sans-serif;color:var(--gold)}
+.drop small{color:var(--mute)}
+#report{margin-top:14px}#report p{margin:4px 0}#report ul{margin:6px 0;padding-left:22px}
+details{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+pre{overflow-x:auto;background:var(--deep);padding:12px;border-radius:10px;font-size:14px}
+.tins{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.tins label span,.field span{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.field{display:block;max-width:260px}
+.skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.skin{display:flex;flex-direction:column;gap:8px;align-items:stretch;padding:8px;min-height:0;border-radius:12px;background:rgba(0,0,0,.25);border:2px solid var(--line);font-size:15px}
+.skin[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:4px;border-radius:6px}
+.mini i{height:14px;border-radius:2px}.mini b{height:20px;border-radius:2px;display:grid;place-items:center;font:400 11px Anton,sans-serif}
+.box .skins{margin-top:4px}
+.big{width:100%;min-height:64px;font-size:24px;margin-top:8px}
+/* game */
+.game,.end{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--pattern),var(--deep);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 6px 14px}
+.bar b{font:400 26px Anton,sans-serif;color:var(--gold)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.tools button{min-height:44px;padding:0 14px;font-size:15px}
+.board{flex:1;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:minmax(72px,.85fr) repeat(var(--rows),minmax(0,1fr));gap:5px;padding:0 5px 5px}
+.cat{background:var(--cell2);display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;font:var(--catweight) clamp(13px,1.9vw,24px)/1.08 var(--catfont);text-transform:var(--catcase);border-bottom:4px solid #000;overflow-wrap:anywhere;overflow:hidden;text-shadow:2px 2px 0 #000}
+.cell{min-height:0;padding:0;border-radius:4px;background:linear-gradient(180deg,var(--cellTop),var(--cell) 55%,var(--cellBot));box-shadow:inset 0 2px 0 rgba(255,255,255,.2),inset 0 -4px 0 rgba(0,0,0,.28);color:var(--val);font:400 clamp(20px,3.6vw,54px) Anton,sans-serif;text-shadow:2px 3px 0 #000}
+.cell:active{transform:scale(.97)}
+.cell.used,.cell.empty{background:var(--used);box-shadow:none}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:5px;padding:0 5px 5px}
+.team{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--panel);min-height:64px;padding:6px;line-height:1.1;border-radius:6px}
+.team span,.tn{font:600 17px 'Barlow Condensed',sans-serif;color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.team b{font:400 clamp(22px,2.6vw,32px) Anton,sans-serif;white-space:nowrap}
+.neg{color:var(--bad)}
+/* clue screen */
+.clue{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:var(--pattern),radial-gradient(ellipse at 50% 38%,var(--clueA),var(--clueB) 62%,var(--clueC));padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.chead{display:flex;justify-content:space-between;gap:16px;padding:14px 22px;font:700 clamp(18px,2.4vw,28px)/1.1 'Barlow Condensed',sans-serif;text-transform:uppercase;text-shadow:2px 2px 0 #000}
+#cVal{color:var(--gold);font:400 clamp(22px,2.8vw,34px) Anton,sans-serif;text-transform:none;white-space:nowrap}
+.cbody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px clamp(20px,6vw,90px);gap:clamp(12px,2.6vh,28px);overflow:auto}
+.ctext{margin:0;max-width:1150px;font:600 clamp(26px,4.3vw,60px)/1.18 'Source Serif 4',Georgia,serif;text-transform:uppercase;text-shadow:3px 3px 0 #000;text-wrap:balance}
+.cimg{display:block;max-width:100%;max-height:50vh;object-fit:contain;border-radius:8px;border:4px solid #000;background:#000;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.revealed .ctext{font-size:clamp(20px,2.9vw,40px);opacity:.82}
+.revealed .cimg{max-height:28vh}
+.cans{margin:0;color:var(--gold);font:400 clamp(30px,5vw,70px)/1.1 Anton,sans-serif;text-shadow:3px 3px 0 #000;text-wrap:balance;animation:pop .35s ease-out}
+.splash{margin:0;font:400 clamp(52px,10vw,140px)/1 Anton,sans-serif;color:var(--gold);text-shadow:4px 5px 0 #000;text-wrap:balance;animation:pop .4s ease-out}
+.splash.fcat{font-size:clamp(40px,7vw,100px)}
+.sub{margin:0;font:600 clamp(18px,2.4vw,28px)/1.2 'Barlow Condensed',sans-serif;color:var(--mute)}
+@keyframes pop{from{transform:scale(.86);opacity:0}}
+.cctl{padding:8px 12px 10px;background:rgba(0,6,30,.45);border-top:1px solid var(--line);max-height:42vh;overflow:auto}
+.cctl>.row{justify-content:center;margin:0}
+.cctl .row input{width:180px}
+.hint{display:block;text-align:center;margin:0 0 6px;color:var(--mute);font-size:14px}
+.cctl .err{text-align:center;margin:6px 0 0;font-size:14px}
+.trows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:6px}
+.trow{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border-radius:10px;padding:3px 4px 3px 10px}
+.who{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.trow .tn{font-size:15px}
+.trow .ts{font:400 15px Anton,sans-serif;white-space:nowrap}
+.trows.wide{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.pair{flex:none;display:flex;gap:4px}
+.pair button{min-height:40px;padding:0 12px;font-size:14px;white-space:nowrap}
+.pair input{width:92px;min-height:40px;padding:0 8px;font-size:16px}
+.cctl .row.split,.cctl .row.right{margin-top:8px}
+.cctl .row.split button,.cctl .row.right button{min-height:40px;font-size:15px}
+.ok{background:rgba(54,217,138,.14);border:2px solid var(--ok)}.ok.on{background:var(--ok);color:#00230f}
+.bad{background:rgba(255,106,92,.14);border:2px solid var(--bad)}.bad.on{background:var(--bad);color:#2a0400}
+.row.right{justify-content:flex-end;margin-top:12px}
+.row.split{justify-content:space-between;margin-top:12px}
+.timer{height:10px;background:rgba(255,255,255,.14);border-radius:5px;margin:0 auto;max-width:640px;position:relative;overflow:hidden}
+#tbar{position:absolute;inset:0 auto 0 0;width:100%;background:var(--gold)}
+#tbar.out{background:var(--bad)}
+.ttxt{text-align:center;margin:4px 0 10px;font:600 18px 'Barlow Condensed',sans-serif;color:var(--mute)}
+/* end + modal */
+.end{align-items:center;justify-content:center;text-align:center;padding:24px;overflow:auto}
+#winner{margin:0 0 18px;font:400 clamp(44px,8vw,104px)/1.05 Anton,sans-serif;color:var(--gold);text-shadow:4px 5px 0 #000;text-wrap:balance}
+#standings{list-style:none;margin:0;padding:0;width:min(560px,100%)}
+#standings li{display:flex;justify-content:space-between;gap:16px;padding:12px 18px;margin:6px 0;background:var(--panel);border-radius:10px;font-size:22px}
+#standings b{font:400 26px Anton,sans-serif;white-space:nowrap}
+.end .row{justify-content:center;margin-top:20px}
+.modal{position:fixed;inset:0;z-index:9;background:rgba(0,5,30,.72);display:grid;place-items:center;padding:20px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;width:min(460px,100%)}
+.box p{margin:0 0 12px}.box label{display:block;margin:10px 0}.box label span{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.box .row{justify-content:flex-end}
+/* host sheet: paper */
+.sheet{position:fixed;inset:0;z-index:8;background:#fff;color:#111;overflow:auto;padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 40px max(20px,env(safe-area-inset-left));color-scheme:light}
+.sheetbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-bottom:2px solid #111;padding-bottom:12px;margin-bottom:8px}
+.sheetbar b{font:400 28px Anton,sans-serif}
+.sheetbar span{color:#555}
+.sheetbar .row{margin:0}.sheetbar .ghost{border-color:#999;color:#111}
+#sheetBody h3{font:400 24px Anton,sans-serif;margin:22px 0 4px}
+#sheetBody h4{font:700 19px 'Barlow Condensed',sans-serif;margin:14px 0 2px;text-transform:uppercase}
+#sheetBody table{width:100%;border-collapse:collapse;font-size:15px}
+#sheetBody td{border-bottom:1px solid #ddd;padding:5px 8px;vertical-align:top}
+#sheetBody td.v{width:70px;text-align:right;white-space:nowrap;font-weight:600}
+#sheetBody td.a{width:34%;font-weight:600}
+#sheetBody .dd{display:inline-block;background:#111;color:#fff;font-size:12px;padding:0 6px;border-radius:4px;margin-left:6px}
+#sheetNote{color:#a40;margin:6px 0 0}
+@media print{body{background:#fff}body>*:not(#sheet){display:none!important}.sheet{position:static;padding:0}.noprint{display:none!important}#sheetBody h4,#sheetBody tr{break-inside:avoid}}
+@media(max-width:600px){.cctl .row input{width:100%}.tools button{padding:0 10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<main id="setup" class="setup">
+  <h1>Quiz Board</h1>
+  <p class="lede">Load a CSV of clues, plus any pictures, then name your teams. You can play on the iPad, mirror it to a TV, or run it on a computer. Answers stay hidden until a team gets it right or you reveal it.</p>
+  <div id="resume" class="card resume" hidden>
+    <div><b>Game in progress</b><small id="resumeInfo"></small></div>
+    <div class="row" style="margin:0"><button class="ghost" id="discardBtn">Discard</button><button class="gold" id="resumeBtn">Resume</button></div>
+  </div>
+  <section class="card">
+    <h2>1. Game file</h2>
+    <label class="drop" for="file"><b>Choose CSV and pictures</b><small>Select the CSV file and any picture files together. You can add more pictures later.</small></label>
+    <input type="file" id="file" class="vh" multiple accept=".csv,.tsv,.txt,text/csv,text/plain,text/comma-separated-values,image/*">
+    <div class="row"><button class="ghost" id="sampleBtn">Use sample game</button><button class="ghost" id="tplBtn">Copy blank template</button><button class="ghost" id="sheetBtn" disabled>Host answer sheet</button></div>
+    <div id="report" aria-live="polite"></div>
+    <details id="fmt"><summary>CSV format</summary>
+      <p>The first row holds the headers. After that, put one clue on each row. Columns:</p>
+      <ul>
+        <li><b>Round</b>: 1, 2 or Final</li>
+        <li><b>Category</b>: the column heading on the board. Use 6 per round for a classic board; up to 8 fit.</li>
+        <li><b>Value</b>: the points, as a number. Leave it blank for Final.</li>
+        <li><b>Clue</b>: the text shown on screen. It can be blank if the clue is only a picture.</li>
+        <li><b>Answer</b>: hidden until a team gets it right or you reveal it.</li>
+        <li><b>Double</b> (optional): Y marks a wager square.</li>
+        <li><b>Image</b> (optional): either a web link starting with https://, or the file name of a picture you choose along with the CSV (for example <code>eiffel.jpg</code>). Web links need internet during the game. JPG or PNG work everywhere.</li>
+      </ul>
+      <p>Commas inside a clue are fine if you save from Excel or Numbers as CSV, because those apps add the quotes for you.</p>
+      <pre id="tplText"></pre>
+    </details>
+  </section>
+  <section class="card">
+    <h2>2. Teams and timer</h2>
+    <div id="teams" class="tins"></div>
+    <div class="row"><button class="ghost" id="addTeam">Add team</button><button class="ghost" id="rmTeam">Remove team</button></div>
+    <label class="field" style="margin-top:16px"><span>Ring-in timer</span>
+      <select id="timerSel"><option value="0">Off</option><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="15">15 seconds</option><option value="20">20 seconds</option></select></label>
+  </section>
+  <section class="card">
+    <h2>3. Theme</h2>
+    <div id="skins" class="skins"></div>
+  </section>
+  <button class="gold big" id="startBtn" disabled>Start game</button>
+</main>
+
+<section id="game" class="game" hidden>
+  <header class="bar"><b id="roundName"></b>
+    <div class="tools"><button class="ghost" id="themeBtn">Theme</button><button class="ghost" id="undoBtn">Undo</button><button class="ghost" id="nextBtn">Next round</button><button class="ghost" id="quitBtn">End game</button></div>
+  </header>
+  <div id="board" class="board"></div>
+  <footer id="scores" class="scores"></footer>
+</section>
+
+<section id="clue" class="clue" hidden>
+  <div class="chead"><span id="cCat"></span><span id="cVal"></span></div>
+  <div id="cBody" class="cbody"></div>
+  <div id="cCtl" class="cctl"></div>
+</section>
+
+<section id="end" class="end" hidden>
+  <p id="winner"></p>
+  <ol id="standings"></ol>
+  <div class="row"><button class="ghost" id="endUndo">Undo last step</button><button class="gold" id="againBtn">New game</button></div>
+</section>
+
+<section id="sheet" class="sheet" hidden>
+  <div class="sheetbar noprint"><div><b>Host answer sheet</b><br><span>Keep this off the TV. Print it or keep it on another device.</span></div>
+    <div class="row"><button class="ghost" id="sheetClose">Close</button><button class="gold" id="sheetPrint">Print</button></div></div>
+  <p id="sheetNote" class="noprint" hidden>Printing is blocked here. Open the downloaded file in a browser on a computer to print.</p>
+  <div id="sheetBody"></div>
+</section>
+
+<div id="modal" class="modal" hidden><div class="box" role="dialog" aria-modal="true"><div id="mBody"></div><div class="row" id="mBtns"></div></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>(n<0?'−$':'$')+Math.abs(n).toLocaleString('en-US');
+const KEY='quizboard-v1';
+const TEMPLATE=`Round,Category,Value,Clue,Answer,Double,Image
+1,Category A,200,Clue text,Answer text,,
+1,Category A,400,Clue text,Answer text,Y,
+1,Category B,200,Name this landmark,Answer text,,landmark.jpg
+1,Category B,400,,Answer text,,https://example.com/picture.jpg
+2,Category C,400,Clue text,Answer text,,
+2,Category C,800,Clue text,Answer text,,
+Final,Final category,,Final clue text,Final answer,,`;
+const SAMPLE=`Round,Category,Value,Clue,Answer,Double,Image
+1,Planets,200,"The planet closest to the Sun",Mercury,,
+1,Planets,400,"Known as the Red Planet",Mars,,
+1,Planets,600,"The largest planet in our solar system",Jupiter,,
+1,Planets,800,"This planet has the most prominent ring system",Saturn,,
+1,Planets,1000,"This planet spins on its side, with an axial tilt of about 98 degrees",Uranus,,
+1,World Capitals,200,"The capital of France",Paris,,
+1,World Capitals,400,"The capital of Japan",Tokyo,,
+1,World Capitals,600,"The capital of Canada",Ottawa,,
+1,World Capitals,800,"The capital of Australia",Canberra,,
+1,World Capitals,1000,"The capital of Turkey",Ankara,,
+1,The Human Body,200,"The body's largest organ",The skin,,
+1,The Human Body,400,"The number of chambers in the human heart",Four,,
+1,The Human Body,600,"The common name for the clavicle",The collarbone,,
+1,The Human Body,800,"The number of bones in a typical adult skeleton",206,Y,
+1,The Human Body,1000,"The longest bone in the human body",The femur,,
+1,Kitchen Science,200,"Water freezes at this temperature in Celsius",0 degrees,,
+1,Kitchen Science,400,"At sea level, water boils at this Fahrenheit temperature",212 degrees,,
+1,Kitchen Science,600,"Table salt is this compound, chemical formula NaCl",Sodium chloride,,
+1,Kitchen Science,800,"Yeast releases this gas, which makes bread dough rise",Carbon dioxide,,
+1,Kitchen Science,1000,"This browning reaction between sugars and amino acids gives a seared steak its crust",The Maillard reaction,,
+1,Animals,200,"The tallest living animal",The giraffe,,
+1,Animals,400,"A group of lions is called this",A pride,,
+1,Animals,600,"The fastest land animal",The cheetah,,
+1,Animals,800,"The only mammal capable of true sustained flight",The bat,,
+1,Animals,1000,"The number of hearts an octopus has",Three,,
+1,Sports,200,"The number of players each side has on the field in soccer",Eleven,,
+1,Sports,400,"The sport played at Wimbledon",Tennis,,
+1,Sports,600,"A perfect score in ten-pin bowling",300,,
+1,Sports,800,"The length of a marathon in miles, to one decimal place",26.2 miles,,
+1,Sports,1000,"This country hosted the first modern Olympic Games in 1896",Greece,,
+2,U.S. Presidents,400,"The first president of the United States",George Washington,,
+2,U.S. Presidents,800,"He delivered the Gettysburg Address",Abraham Lincoln,,
+2,U.S. Presidents,1200,"The only president elected to more than two terms",Franklin D. Roosevelt,,
+2,U.S. Presidents,1600,"His portrait appears on the $50 bill",Ulysses S. Grant,Y,
+2,U.S. Presidents,2000,"The first president to serve two non-consecutive terms",Grover Cleveland,,
+2,Oceans & Seas,400,"The largest ocean on Earth",The Pacific Ocean,,
+2,Oceans & Seas,800,"Bordered by Israel and Jordan, this sea is so salty that swimmers float easily",The Dead Sea,,
+2,Oceans & Seas,1200,"The ocean between Africa and Australia",The Indian Ocean,,
+2,Oceans & Seas,1600,"The deepest known point in the ocean, in the Mariana Trench",Challenger Deep,,
+2,Oceans & Seas,2000,"The Strait of Gibraltar connects the Atlantic Ocean to this sea",The Mediterranean Sea,,
+2,Inventions,400,"Alexander Graham Bell patented this device in 1876",The telephone,,
+2,Inventions,800,"In 1903 these brothers made the first powered airplane flight",The Wright brothers,,
+2,Inventions,1200,"Johannes Gutenberg introduced this machine to Europe around 1440",The movable-type printing press,Y,
+2,Inventions,1600,"In 1928 this Scottish scientist discovered penicillin",Alexander Fleming,,
+2,Inventions,2000,"Tim Berners-Lee proposed this in 1989",The World Wide Web,,
+2,Electricity,400,"The unit of electrical resistance",The ohm,,
+2,Electricity,800,"In Ohm's law, voltage equals current times this",Resistance,,
+2,Electricity,1200,"The standard voltage of a U.S. household outlet",120 volts,,
+2,Electricity,1600,"The frequency of the U.S. power grid",60 hertz,,
+2,Electricity,2000,"His alternating-current system beat Edison's direct current in the War of the Currents",Nikola Tesla,,
+2,Literature,400,"He wrote Romeo and Juliet",William Shakespeare,,
+2,Literature,800,"Herman Melville's novel about a white whale",Moby-Dick,,
+2,Literature,1200,"She wrote Pride and Prejudice",Jane Austen,,
+2,Literature,1600,"George Orwell's novel in which Big Brother is watching",Nineteen Eighty-Four,,
+2,Literature,2000,"He wrote One Hundred Years of Solitude",Gabriel García Márquez,,
+2,Numbers,400,"The number of sides on a hexagon",Six,,
+2,Numbers,800,"The number of degrees in a right angle",90,,
+2,Numbers,1200,"The value of pi to two decimal places",3.14,,
+2,Numbers,1600,"The interior angles of any triangle add up to this many degrees",180,,
+2,Numbers,2000,"The only even prime number",Two,,
+Final,Elements,,"This element, atomic number 79, takes its chemical symbol from the Latin word aurum",Gold,,`;
+
+let parsed=null,csvText='',csvName='',teamNames=['Team 1','Team 2','Team 3'],G=null,view=null,tick=null;
+const pics=new Map();
+
+/* ---------- themes ---------- */
+const THEMES=[
+  {id:'classic',name:'Classic',bg:'#020722',hd:'#102aa6',c:'#1636c9',v:'#ffd23f'},
+  {id:'thanksgiving',name:'Thanksgiving',bg:'#1e0e05',hd:'#6e3412',c:'#c25e1f',v:'#fff0cf'},
+  {id:'patriotic',name:'Patriotic',bg:'#06122e',hd:'#b31942',c:'#1d3f91',v:'#ffffff'},
+  {id:'christmas',name:'Christmas',bg:'#061a10',hd:'#14532d',c:'#b8182f',v:'#fff7e0'},
+  {id:'birthday',name:'Birthday',bg:'#1d0832',hd:'#118f94',c:'#ec3d8e',v:'#ffffff'}];
+let skin='classic';
+try{skin=localStorage.getItem('quizboard-skin')||'classic';}catch(e){}
+function skinsHTML(){
+  return THEMES.map(t=>`<button class="skin" data-skin="${t.id}" aria-pressed="${t.id===skin}"><span class="mini" style="background:${t.bg}">${`<i style="background:${t.hd}"></i>`.repeat(3)}${`<b style="background:${t.c};color:${t.v}">$200</b>`.repeat(3)}</span>${t.name}</button>`).join('');
+}
+function applySkin(id){
+  skin=THEMES.some(t=>t.id===id)?id:'classic';
+  if(skin==='classic')delete document.documentElement.dataset.skin;else document.documentElement.dataset.skin=skin;
+  try{localStorage.setItem('quizboard-skin',skin);}catch(e){}
+  $('skins').innerHTML=skinsHTML();
+  const m=$('mSkins');if(m)m.innerHTML=skinsHTML();
+  if(G){G.skin=skin;save();}
+}
+
+/* ---------- pictures ---------- */
+const picKey=s=>String(s).split(/[\\/]/).pop().trim().toLowerCase();
+const isUrl=s=>/^https?:\/\//i.test(s);
+function addPic(name,blob){const k=picKey(name);if(pics.has(k))URL.revokeObjectURL(pics.get(k).url);pics.set(k,{blob,url:URL.createObjectURL(blob)});}
+function picSrc(img){if(!img)return null;if(isUrl(img))return img;const p=pics.get(picKey(img));return p?p.url:null;}
+function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('quizboard',1);r.onupgradeneeded=()=>r.result.createObjectStore('pics');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}catch(e){rej(e);}});}
+async function savePics(){try{const db=await idb(),st=db.transaction('pics','readwrite').objectStore('pics');st.clear();for(const [k,v] of pics)st.put(v.blob,k);}catch(e){}}
+async function loadPics(){try{const db=await idb(),st=db.transaction('pics').objectStore('pics');await new Promise(res=>{const r=st.openCursor();r.onsuccess=()=>{const c=r.result;if(c){if(!pics.has(c.key))addPic(c.key,c.value);c.continue();}else res();};r.onerror=()=>res();});}catch(e){}}
+
+/* ---------- CSV ---------- */
+function parseCSV(text){
+  text=text.replace(/^﻿/,'');
+  const first=text.split(/\r?\n/)[0]||'',cnt=ch=>first.split(ch).length-1;
+  const d=cnt('\t')>cnt(',')&&cnt('\t')>cnt(';')?'\t':cnt(';')>cnt(',')?';':',';
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}
+    else if(c==='"'&&f.trim()===''){q=true;f='';}
+    else if(c===d){row.push(f);f='';}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f='';}
+    else f+=c;
+  }
+  if(f!==''||row.length){row.push(f);rows.push(row);}
+  return rows.filter(r=>r.some(v=>v.trim()!==''));
+}
+const HEAD={round:'round',category:'category',cat:'category',value:'value',points:'value',amount:'value',clue:'clue',question:'clue',answer:'answer',response:'answer',double:'double',dailydouble:'double',dd:'double',image:'image',picture:'image',photo:'image',img:'image',pic:'image',media:'image'};
+function roundOf(s){
+  s=s.toLowerCase().replace(/[^a-z0-9]/g,'');
+  if(['','1','r1','round1','one','first','single'].includes(s))return 0;
+  if(['2','r2','round2','two','second','double'].includes(s))return 1;
+  if(['f','final','finalround','fj','3'].includes(s))return 'F';
+  return null;
+}
+function build(rows){
+  const errs=[],warns=[],missing=[];
+  if(rows.length<2){errs.push('The file has no clue rows.');return {errs,warns};}
+  const idx={};
+  rows[0].forEach((h,i)=>{const k=HEAD[h.toLowerCase().replace(/[^a-z]/g,'')];if(k&&!(k in idx))idx[k]=i;});
+  const need=['category','value','clue','answer'].filter(k=>!(k in idx));
+  if(need.length){errs.push(`Missing column${need.length>1?'s':''}: ${need.join(', ')}. The first row must be the headers.`);return {errs,warns};}
+  if(!('round' in idx))warns.push('There is no Round column, so every clue goes on one board.');
+  const boards=[{cats:[]},{cats:[]}];let final=null;
+  const get=(r,k)=>k in idx?(r[idx[k]]||'').trim():'';
+  rows.slice(1).forEach((r,i)=>{
+    const n=i+2,rd=roundOf(get(r,'round')),cat=get(r,'category'),clue=get(r,'clue'),ans=get(r,'answer'),img=get(r,'image');
+    if(rd===null){errs.push(`Row ${n}: round "${get(r,'round')}" should be 1, 2 or Final.`);return;}
+    if(!cat||(!clue&&!img)||!ans){errs.push(`Row ${n}: missing ${[!cat&&'category',!clue&&!img&&'clue or picture',!ans&&'answer'].filter(Boolean).join(', ')}.`);return;}
+    if(img&&!isUrl(img)&&!pics.has(picKey(img)))missing.push(`${img} (row ${n})`);
+    if(rd==='F'){if(final)warns.push(`Row ${n}: a second Final clue was ignored.`);else final={cat,clue,ans,img};return;}
+    const raw=get(r,'value'),v=Number(raw.replace(/[$,\s]/g,''));
+    if(!raw||!Number.isFinite(v)||v<=0){errs.push(`Row ${n}: value "${raw}" is not a positive number.`);return;}
+    const dd=/^(y|yes|1|true|x)$/i.test(get(r,'double'));
+    const b=boards[rd];let c=b.cats.find(c=>c.name.toLowerCase()===cat.toLowerCase());
+    if(!c){c={name:cat,clues:[]};b.cats.push(c);}
+    if(c.clues.some(q=>q.v===v)){errs.push(`Row ${n}: "${cat}" already has a ${money(v)} clue in round ${rd+1}.`);return;}
+    c.clues.push({v,clue,ans,dd,img});
+  });
+  boards.forEach((b,i)=>{
+    if(b.cats.length>8)errs.push(`Round ${i+1} has ${b.cats.length} categories. The board holds 8 at most.`);
+    b.cats.forEach(c=>c.clues.sort((a,z)=>a.v-z.v));
+    b.values=[...new Set(b.cats.flatMap(c=>c.clues.map(q=>q.v)))].sort((a,z)=>a-z);
+    if(new Set(b.cats.map(c=>c.clues.length)).size>1)warns.push(`Round ${i+1}: some categories have fewer clues than others, so those squares will be blank.`);
+  });
+  if(!boards[0].cats.length)errs.push('No round 1 clues were found.');
+  if(!final)warns.push('There is no Final clue, so the game ends after the last board.');
+  if(missing.length)warns.push(`${missing.length} picture${missing.length>1?'s have':' has'} not been chosen yet: ${missing.slice(0,6).join(', ')}${missing.length>6?', …':''}. Tap the box above and select ${missing.length>1?'them':'it'}.`);
+  return {errs,warns,boards:boards.filter(b=>b.cats.length),final};
+}
+function runBuild(){
+  const res=build(parseCSV(csvText));
+  parsed=res.errs.length?null:res;
+  let h=`<p><b>${esc(csvName)}</b>${pics.size?` · ${pics.size} picture${pics.size>1?'s':''} loaded`:''}</p>`;
+  if(parsed){
+    h+=parsed.boards.map((b,i)=>{const n=b.cats.reduce((s,c)=>s+c.clues.length,0),d=b.cats.reduce((s,c)=>s+c.clues.filter(q=>q.dd).length,0),p=b.cats.reduce((s,c)=>s+c.clues.filter(q=>q.img).length,0);
+      return `<p>Round ${i+1}: ${b.cats.length} categories, ${n} clues${d?`, ${d} double${d>1?'s':''}`:''}${p?`, ${p} picture clue${p>1?'s':''}`:''}</p>`;}).join('');
+    if(parsed.final)h+=`<p>Final: ${esc(parsed.final.cat)}</p>`;
+  }
+  if(res.errs.length)h+=`<p class="err">Fix these and load the file again:</p><ul class="err">${res.errs.slice(0,12).map(e=>`<li>${esc(e)}</li>`).join('')}${res.errs.length>12?`<li>and ${res.errs.length-12} more</li>`:''}</ul>`;
+  if(res.warns.length)h+=`<ul class="warn">${res.warns.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>`;
+  $('report').innerHTML=h;
+  $('startBtn').disabled=!parsed;$('sheetBtn').disabled=!parsed;
+}
+function renderTeams(){
+  $('teams').innerHTML=teamNames.map((n,i)=>`<label><span>Team ${i+1}</span><input type="text" data-i="${i}" value="${esc(n)}" maxlength="24"></label>`).join('');
+  $('addTeam').disabled=teamNames.length>=6;$('rmTeam').disabled=teamNames.length<=2;
+}
+
+/* ---------- host sheet ---------- */
+function renderSheet(){
+  const clueCell=q=>esc(q.clue||'')+(q.img?` <i>[picture: ${esc(isUrl(q.img)?'web link':q.img)}]</i>`:'');
+  let h=parsed.boards.map((b,i)=>`<h3>Round ${i+1}</h3>`+b.cats.map(c=>`<h4>${esc(c.name)}</h4><table>${c.clues.map(q=>`<tr><td class="v">${money(q.v)}</td><td>${clueCell(q)}${q.dd?'<span class="dd">DOUBLE</span>':''}</td><td class="a">${esc(q.ans)}</td></tr>`).join('')}</table>`).join('')).join('');
+  if(parsed.final)h+=`<h3>Final</h3><h4>${esc(parsed.final.cat)}</h4><table><tr><td>${clueCell(parsed.final)}</td><td class="a">${esc(parsed.final.ans)}</td></tr></table>`;
+  $('sheetBody').innerHTML=h;
+}
+
+/* ---------- game state ---------- */
+function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function clearSave(){try{localStorage.removeItem(KEY)}catch(e){}}
+function snap(){return JSON.stringify({s:G.teams.map(t=>t.score),n:G.teams.map(t=>t.name),u:G.used,r:G.r,st:G.stage})}
+function pushHist(s){G.hist.push(s||snap());if(G.hist.length>150)G.hist.shift();}
+function show(id){for(const s of ['setup','game','end'])$(s).hidden=s!==id;if(id!=='game'){$('clue').hidden=true;clearInterval(tick);}}
+function route(){
+  if(G.stage==='end')return showEnd();
+  show('game');renderBoard();
+  if(G.stage==='final')openFinal();else{$('clue').hidden=true;clearInterval(tick);view=null;}
+}
+function undo(){
+  if(!G.hist.length)return;
+  const s=JSON.parse(G.hist.pop());
+  G.teams.forEach((t,i)=>{t.score=s.s[i];t.name=s.n[i];});G.used=s.u;G.r=s.r;G.stage=s.st;save();route();
+}
+function left(){const b=G.boards[G.r];let n=0;b.cats.forEach((c,ci)=>c.clues.forEach(q=>{if(!G.used[`${G.r}|${ci}|${q.v}`])n++;}));return n;}
+function renderBoard(){
+  const b=G.boards[G.r],el=$('board');
+  $('roundName').textContent=`Round ${G.r+1}`;
+  el.style.setProperty('--n',b.cats.length);el.style.setProperty('--rows',b.values.length);
+  let h=b.cats.map(c=>`<div class="cat"><span>${esc(c.name)}</span></div>`).join('');
+  for(const v of b.values)b.cats.forEach((c,ci)=>{
+    const q=c.clues.find(q=>q.v===v);
+    if(!q)h+='<div class="cell empty"></div>';
+    else if(G.used[`${G.r}|${ci}|${v}`])h+='<div class="cell used"></div>';
+    else h+=`<button class="cell" data-c="${ci}" data-v="${v}" aria-label="${esc(c.name)} for ${money(v)}">${money(v)}</button>`;
+  });
+  el.innerHTML=h;
+  $('nextBtn').textContent=G.r<G.boards.length-1?'Next round':G.final?'Final round':'Finish';
+  $('nextBtn').className=left()===0?'gold':'ghost';
+  $('undoBtn').disabled=!G.hist.length;
+  renderScores();
+}
+function renderScores(){
+  $('scores').innerHTML=G.teams.map((t,i)=>`<button class="team" data-i="${i}"><span>${esc(t.name)}</span><b class="${t.score<0?'neg':''}">${money(t.score)}</b></button>`).join('');
+}
+function ddMax(i){return Math.max(G.teams[i].score,...G.boards[G.r].values);}
+function readWager(s,max){s=String(s??'').replace(/[$,\s]/g,'');if(!/^\d+$/.test(s))return null;const n=+s;return n<=max?n:null;}
+const ringMs=()=>(G.timer||0)*1000;
+
+/* ---------- clue flow ---------- */
+function openClue(ci,v){
+  const c=G.boards[G.r].cats[ci],q=c.clues.find(q=>q.v===v);
+  view={kind:'clue',key:`${G.r}|${ci}|${v}`,cat:c.name,q,snap:snap(),res:G.teams.map(()=>0),phase:q.dd?'dd-pick':'ask',team:null,wager:0,committed:false,tEnd:0};
+  if(!q.dd&&ringMs())view.tEnd=Date.now()+ringMs();
+  $('clue').hidden=false;renderClue();
+}
+function openFinal(){
+  view={kind:'final',phase:'f-cat',cat:G.final.cat,q:{clue:G.final.clue,ans:G.final.ans,img:G.final.img},wagers:G.teams.map(()=>''),res:G.teams.map(()=>0),tEnd:0};
+  $('clue').hidden=false;renderClue();
+}
+function closeClue(){clearInterval(tick);$('clue').hidden=true;view=null;renderBoard();}
+function commit(){if(!view.committed){pushHist(view.snap);G.used[view.key]=1;view.committed=true;}}
+function countdown(end,total,label){
+  clearInterval(tick);
+  const step=()=>{
+    const bar=$('tbar'),txt=$('ttxt');if(!bar||!txt){clearInterval(tick);return;}
+    const rem=Math.max(0,end-Date.now());
+    bar.style.width=(100*rem/total)+'%';bar.classList.toggle('out',!rem);
+    txt.textContent=rem?`${Math.ceil(rem/1000)} seconds ${label}`:"Time's up";
+    if(!rem)clearInterval(tick);
+  };
+  step();tick=setInterval(step,100);
+}
+function clueHTML(q,revealed){
+  const src=picSrc(q.img);
+  let h='';
+  if(q.img)h+=src?`<img class="cimg" src="${esc(src)}" alt="Picture clue">`:`<p class="sub">Picture "${esc(q.img)}" is not loaded</p>`;
+  if(q.clue)h+=`<p class="ctext">${esc(q.clue)}</p>`;
+  if(revealed)h+=`<p class="cans">${esc(q.ans)}</p>`;
+  return h;
+}
+function teamRow(i,amt,locking){
+  const t=G.teams[i],r=view.res[i];
+  let btns;
+  if(locking&&r===-1)btns=`<div class="pair"><button class="bad on" data-act="mark" data-i="${i}" data-d="-1" aria-label="${esc(t.name)} wrong, tap to undo">Wrong · undo</button></div>`;
+  else btns=`<div class="pair"><button class="ok ${r===1?'on':''}" data-act="mark" data-i="${i}" data-d="1" aria-label="${esc(t.name)} right, plus ${money(amt)}">Right</button><button class="bad ${r===-1?'on':''}" data-act="mark" data-i="${i}" data-d="-1" aria-label="${esc(t.name)} wrong, minus ${money(amt)}">Wrong</button></div>`;
+  return `<div class="trow"><div class="who"><span class="tn">${esc(t.name)}</span><span class="ts ${t.score<0?'neg':''}">${money(t.score)}</span></div>${btns}</div>`;
+}
+function renderClue(){
+  clearInterval(tick);
+  const v=view,p=v.phase,fin=v.kind==='final',revealed=p==='answer'||p==='f-answer';
+  $('cCat').textContent=fin?'Final round':v.cat;
+  $('cVal').textContent=fin?'':v.q.dd?(v.team!==null&&p!=='dd-wager'?`Double · ${money(v.wager)}`:'Double'):money(v.q.v);
+  let body;
+  if(p==='dd-pick'||p==='dd-wager')body=`<p class="splash">Double!</p>`+(p==='dd-wager'?`<p class="sub">${esc(G.teams[v.team].name)} is playing alone</p>`:'');
+  else if(p==='f-cat')body=`<p class="sub">Final category</p><p class="splash fcat">${esc(v.cat)}</p><p class="sub">Each team writes a secret wager on paper now.</p>`;
+  else body=clueHTML(v.q,revealed);
+  $('cBody').innerHTML=body;$('cBody').classList.toggle('revealed',revealed);
+  let c='';
+  if(p==='dd-pick')c=`<p class="hint">Which team chose this square?</p><div class="row">${G.teams.map((t,i)=>`<button data-act="ddteam" data-i="${i}">${esc(t.name)}</button>`).join('')}</div>`;
+  else if(p==='dd-wager'){const mx=ddMax(v.team);c=`<label class="hint" for="wager">Wager, from $0 to ${money(mx)}</label><div class="row"><input id="wager" type="number" inputmode="numeric" min="0" max="${mx}" value="${v.wager||''}"><button class="gold" data-act="ddgo">Show clue</button></div><p class="err" id="werr"></p>`;}
+  else if(p==='ask'||p==='answer'){
+    const amt=v.q.dd?v.wager:v.q.v,list=v.q.dd?[v.team]:G.teams.map((_,i)=>i);
+    if(p==='ask'&&v.tEnd)c+=`<div class="timer"><i id="tbar"></i></div><p class="ttxt" id="ttxt"></p>`;
+    else if(p==='ask')c+=`<p class="hint">${v.q.dd?'Mark the answer right or wrong':'Mark each guess. The answer stays hidden until someone is right.'}</p>`;
+    c+=`<div class="trows">${list.map(i=>teamRow(i,amt,p==='ask')).join('')}</div>`;
+    c+=p==='ask'
+      ?`<div class="row split">${v.committed?'<span></span>':'<button class="ghost" data-act="cancel">Cancel</button>'}<button class="gold" data-act="reveal">Reveal answer</button></div>`
+      :`<div class="row right"><button class="gold" data-act="close">Back to board</button></div>`;
+  }
+  else if(p==='f-cat')c=`<div class="row"><button class="ghost" data-act="fback">Back to board</button><button class="gold" data-act="fask">Show clue</button></div>`;
+  else if(p==='f-ask')c=`<div class="timer"><i id="tbar"></i></div><p class="ttxt" id="ttxt">30-second timer</p><div class="row"><button class="ghost" data-act="timer">Start 30-second timer</button><button class="gold" data-act="freveal">Reveal answer</button></div>`;
+  else if(p==='f-answer'){
+    c=`<p class="hint">Type each team's written wager, then mark it right or wrong.</p><div class="trows wide">${G.teams.map((t,i)=>{const mx=Math.max(t.score,0);return `<div class="trow"><div class="who"><span class="tn">${esc(t.name)}</span><span class="ts ${t.score<0?'neg':''}">${money(t.score)}</span></div><div class="pair"><input class="fw" data-i="${i}" type="number" inputmode="numeric" min="0" max="${mx}" value="${esc(v.wagers[i])}" placeholder="Wager" aria-label="${esc(t.name)} wager"><button class="ok ${v.res[i]===1?'on':''}" data-act="fmark" data-i="${i}" data-d="1">Right</button><button class="bad ${v.res[i]===-1?'on':''}" data-act="fmark" data-i="${i}" data-d="-1">Wrong</button></div></div>`;}).join('')}</div><p class="err" id="ferr"></p><div class="row right"><button class="gold" data-act="ffinish">Show final scores</button></div>`;
+  }
+  $('cCtl').innerHTML=c;
+  if(p==='dd-wager')$('wager').focus();
+  if(p==='ask'&&v.tEnd)countdown(v.tEnd,ringMs(),'to ring in');
+  if(p==='f-ask'&&v.tEnd)countdown(v.tEnd,30000,'left');
+}
+function judge(i,d){
+  commit();
+  const amt=view.q.dd?view.wager:view.q.v,prev=view.res[i],next=prev===d?0:d;
+  G.teams[i].score+=(next-prev)*amt;view.res[i]=next;
+  if(view.phase==='ask'){
+    const elig=view.q.dd?[view.team]:G.teams.map((_,j)=>j);
+    if(next===1||(view.q.dd&&next))view.phase='answer';
+    else if(next===-1){
+      if(elig.every(j=>view.res[j]===-1))view.phase='answer';
+      else if(ringMs())view.tEnd=Date.now()+ringMs();
+    }
+  }
+  save();renderScores();renderClue();
+}
+function finishFinal(){
+  const errs=[],w=G.teams.map((t,i)=>{
+    const mx=Math.max(t.score,0),x=readWager(view.wagers[i],mx);
+    if(x===null)errs.push(`${t.name}: wager must be a whole number from 0 to ${money(mx)}.`);
+    if(!view.res[i])errs.push(`${t.name}: mark right or wrong.`);
+    return x;
+  });
+  if(errs.length){$('ferr').textContent=errs.join(' ');return;}
+  pushHist();
+  G.teams.forEach((t,i)=>{t.score+=view.res[i]*w[i];});
+  G.stage='end';save();clearInterval(tick);view=null;showEnd();
+}
+function advance(){
+  pushHist();
+  if(G.r<G.boards.length-1){G.r++;G.stage='board';}
+  else if(G.final)G.stage='final';
+  else G.stage='end';
+  save();route();
+}
+function showEnd(){
+  show('end');
+  const s=[...G.teams].sort((a,b)=>b.score-a.score),top=s[0].score,w=s.filter(t=>t.score===top);
+  $('winner').textContent=w.length>1?`Tie: ${w.map(t=>t.name).join(' & ')}`:`${w[0].name} wins!`;
+  $('standings').innerHTML=s.map(t=>`<li><span>${esc(t.name)}</span><b class="${t.score<0?'neg':''}">${money(t.score)}</b></li>`).join('');
+  $('endUndo').disabled=!G.hist.length;
+}
+
+/* ---------- dialogs ---------- */
+function modal(html,btns){
+  $('mBody').innerHTML=html;const box=$('mBtns');box.innerHTML='';
+  btns.forEach(b=>{const e=document.createElement('button');e.textContent=b.label;e.className=b.cls||'';
+    e.addEventListener('click',()=>{if(b.fn&&b.fn()===false)return;$('modal').hidden=true;});box.appendChild(e);});
+  $('modal').hidden=false;
+}
+function confirmBox(msg,ok,fn){modal(`<p>${esc(msg)}</p>`,[{label:'Cancel',cls:'ghost'},{label:ok,cls:'gold',fn}]);}
+function editTeam(i){
+  const t=G.teams[i];
+  modal(`<p><b>Adjust ${esc(t.name)}</b></p><label><span>Team name</span><input type="text" id="eName" maxlength="24" value="${esc(t.name)}"></label><label><span>Points to add or subtract</span><input type="number" id="eAmt" inputmode="numeric" min="0" placeholder="0"></label><p class="err" id="eErr"></p>`,[
+    {label:'Cancel',cls:'ghost'},
+    {label:'Subtract',cls:'bad',fn:()=>applyEdit(i,-1)},
+    {label:'Add',cls:'ok',fn:()=>applyEdit(i,1)},
+    {label:'Save name',cls:'gold',fn:()=>applyEdit(i,0)}]);
+}
+function applyEdit(i,d){
+  const raw=$('eAmt').value.trim(),name=$('eName').value.trim()||G.teams[i].name;
+  let amt=0;
+  if(d){amt=readWager(raw,1e9);if(!amt){$('eErr').textContent='Enter a whole number above 0.';return false;}}
+  pushHist();G.teams[i].name=name;G.teams[i].score+=d*amt;save();renderBoard();
+}
+
+/* ---------- events ---------- */
+$('file').addEventListener('change',async e=>{
+  const files=[...e.target.files];e.target.value='';if(!files.length)return;
+  const isImg=f=>/^image\//.test(f.type)||/\.(jpe?g|png|gif|webp|heic|heif|svg|bmp)$/i.test(f.name);
+  const csv=files.find(f=>!isImg(f));
+  files.filter(isImg).forEach(f=>addPic(f.name,f));
+  if(csv){
+    try{csvText=await csv.text();csvName=csv.name;}
+    catch(err){$('report').innerHTML='<p class="err">That file could not be read. Try saving it again as CSV.</p>';return;}
+  }
+  if(csvText)runBuild();
+  else $('report').innerHTML=`<p>${pics.size} picture${pics.size>1?'s':''} loaded. Now choose the CSV file.</p>`;
+});
+$('sampleBtn').addEventListener('click',()=>{csvText=SAMPLE;csvName='Sample game (general trivia)';runBuild();});
+$('tplBtn').addEventListener('click',e=>{
+  const b=e.currentTarget,done=()=>{b.textContent='Copied';setTimeout(()=>{b.textContent='Copy blank template';},1800);};
+  try{navigator.clipboard.writeText(TEMPLATE).then(done,()=>{$('fmt').open=true;});}catch(err){$('fmt').open=true;}
+});
+$('sheetBtn').addEventListener('click',()=>{if(!parsed)return;renderSheet();$('sheet').hidden=false;$('sheet').scrollTop=0;});
+$('sheetClose').addEventListener('click',()=>{$('sheet').hidden=true;});
+$('sheetPrint').addEventListener('click',()=>{
+  const t0=Date.now();
+  try{window.print();}catch(err){}
+  if(Date.now()-t0<50&&window.top!==window.self)$('sheetNote').hidden=false;
+});
+$('teams').addEventListener('input',e=>{if(e.target.dataset.i)teamNames[+e.target.dataset.i]=e.target.value;});
+$('addTeam').addEventListener('click',()=>{if(teamNames.length<6){teamNames.push(`Team ${teamNames.length+1}`);renderTeams();}});
+$('rmTeam').addEventListener('click',()=>{if(teamNames.length>2){teamNames.pop();renderTeams();}});
+$('startBtn').addEventListener('click',()=>{
+  if(!parsed)return;
+  G={teams:teamNames.map((n,i)=>({name:n.trim()||`Team ${i+1}`,score:0})),boards:parsed.boards,final:parsed.final,timer:+$('timerSel').value,skin,r:0,used:{},hist:[],stage:'board'};
+  save();savePics();route();
+});
+$('resumeBtn').addEventListener('click',async()=>{const s=load();if(!s)return;await loadPics();G=s;applySkin(G.skin||skin);route();});
+$('discardBtn').addEventListener('click',()=>confirmBox('Discard the saved game? This cannot be undone.','Discard',()=>{clearSave();$('resume').hidden=true;}));
+$('board').addEventListener('click',e=>{const b=e.target.closest('.cell[data-c]');if(b)openClue(+b.dataset.c,+b.dataset.v);});
+$('scores').addEventListener('click',e=>{const b=e.target.closest('.team');if(b)editTeam(+b.dataset.i);});
+$('undoBtn').addEventListener('click',undo);
+$('skins').addEventListener('click',e=>{const b=e.target.closest('.skin');if(b)applySkin(b.dataset.skin);});
+$('mBody').addEventListener('click',e=>{const b=e.target.closest('.skin');if(b)applySkin(b.dataset.skin);});
+$('themeBtn').addEventListener('click',()=>modal(`<p><b>Board theme</b></p><div class="skins" id="mSkins">${skinsHTML()}</div>`,[{label:'Done',cls:'gold'}]));
+$('endUndo').addEventListener('click',undo);
+$('nextBtn').addEventListener('click',()=>{
+  const n=left(),label=$('nextBtn').textContent;
+  if(n)confirmBox(`${n} clue${n>1?'s are':' is'} still on the board. Go to the ${label==='Finish'?'final scores':label.toLowerCase()} anyway?`,'Go on',advance);else advance();
+});
+$('quitBtn').addEventListener('click',()=>confirmBox('End the game now and show the scores?','End game',()=>{pushHist();G.stage='end';save();showEnd();}));
+$('againBtn').addEventListener('click',()=>confirmBox('Start a new game? The current scores will be cleared.','New game',()=>{
+  teamNames=G.teams.map(t=>t.name);clearSave();G=null;renderTeams();show('setup');$('resume').hidden=true;
+}));
+$('cCtl').addEventListener('input',e=>{if(e.target.classList.contains('fw'))view.wagers[+e.target.dataset.i]=e.target.value;});
+$('cCtl').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||!view)return;
+  const a=b.dataset.act,i=+b.dataset.i;
+  if(a==='ddteam'){view.team=i;view.phase='dd-wager';}
+  else if(a==='ddgo'){const mx=ddMax(view.team),w=readWager($('wager').value,mx);
+    if(w===null){$('werr').textContent=`Enter a whole number from 0 to ${money(mx)}.`;return;}
+    view.wager=w;view.phase='ask';}
+  else if(a==='cancel'){closeClue();return;}
+  else if(a==='reveal'){commit();view.phase='answer';save();}
+  else if(a==='mark'){judge(i,+b.dataset.d);return;}
+  else if(a==='close'){closeClue();return;}
+  else if(a==='fback'){undo();return;}
+  else if(a==='fask')view.phase='f-ask';
+  else if(a==='timer'){view.tEnd=Date.now()+30000;countdown(view.tEnd,30000,'left');return;}
+  else if(a==='freveal')view.phase='f-answer';
+  else if(a==='fmark'){const d=+b.dataset.d;view.res[i]=view.res[i]===d?0:d;}
+  else if(a==='ffinish'){finishFinal();return;}
+  renderClue();
+});
+
+$('tplText').textContent=TEMPLATE;
+renderTeams();
+applySkin(skin);
+const saved=load();
+if(saved&&saved.boards&&saved.teams){
+  $('resume').hidden=false;
+  $('resumeInfo').textContent=(saved.stage==='end'?'Finished':saved.stage==='final'?'Final round':`Round ${saved.r+1}`)+' · '+saved.teams.map(t=>`${t.name} ${money(t.score)}`).join(', ');
+}
+}
+</script>
+</body></html>
